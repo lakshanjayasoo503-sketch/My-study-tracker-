@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSubject(subj) {
+      return subj in ['Combined Maths', 'Physics', 'Chemistry', 'Other'];
+    }
+
+    function isValidStudyTask(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.subject is string && isValidSubject(data.subject) &&
+             data.alarmTime is string && data.alarmTime.size() <= 10 &&
+             data.alarmTriggeredDate is string && data.alarmTriggeredDate.size() <= 20 &&
+             data.completed is bool &&
+             data.spentMinutes is int && data.spentMinutes >= 0 && data.spentMinutes <= 100000 &&
+             data.createdDate is string && data.createdDate.size() >= 1 && data.createdDate.size() <= 20;
+    }
+
+    function isValidFocusLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+             data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 14400 &&
+             data.combinedMathsMinutes is int && data.combinedMathsMinutes >= 0 && data.combinedMathsMinutes <= 14400 &&
+             data.physicsMinutes is int && data.physicsMinutes >= 0 && data.physicsMinutes <= 14400 &&
+             data.chemistryMinutes is int && data.chemistryMinutes >= 0 && data.chemistryMinutes <= 14400 &&
+             data.otherMinutes is int && data.otherMinutes >= 0 && data.otherMinutes <= 14400;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'subject', 'alarmTime',
+                         'alarmTriggeredDate', 'completed', 'spentMinutes',
+                         'createdDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'subject', 'alarmTime',
+                         'alarmTriggeredDate', 'completed', 'spentMinutes',
+                         'createdDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidStudyTask(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidStudyTask(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdDate == existing().createdDate &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['spentMinutes', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['alarmTriggeredDate', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'alarmTime', 'completed', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+
+    match /users/{userId}/focusLogs/{dateId} {
+      allow get: if isOwner(userId) && isValidId(dateId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(dateId) &&
+                       incoming().date == dateId &&
+                       incoming().keys().hasAll([
+                         'userId', 'date', 'totalMinutes',
+                         'combinedMathsMinutes', 'physicsMinutes',
+                         'chemistryMinutes', 'otherMinutes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'date', 'totalMinutes',
+                         'combinedMathsMinutes', 'physicsMinutes',
+                         'chemistryMinutes', 'otherMinutes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidFocusLog(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(dateId) &&
+                       isValidFocusLog(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().date == existing().date &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'totalMinutes', 'combinedMathsMinutes', 'physicsMinutes',
+                         'chemistryMinutes', 'otherMinutes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(dateId);
+    }
+  }
+}

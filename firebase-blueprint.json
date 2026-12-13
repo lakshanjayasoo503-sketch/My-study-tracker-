@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "A user's A/L study task with subject tag, optional daily alarm time, completion state, and accumulated focus minutes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task description (1-200 characters)"
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Combined Maths", "Physics", "Chemistry", "Other"],
+          "description": "A/L study subject category"
+        },
+        "alarmTime": {
+          "type": "string",
+          "description": "Optional HH:mm reminder time, empty string if unset"
+        },
+        "alarmTriggeredDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD date when the alarm last triggered, empty string if never"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed"
+        },
+        "spentMinutes": {
+          "type": "integer",
+          "description": "Total focus minutes logged against this task"
+        },
+        "createdDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD local creation date for today's progress tracking"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "alarmTime",
+        "alarmTriggeredDate",
+        "completed",
+        "spentMinutes",
+        "createdDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyFocusLog": {
+      "title": "DailyFocusLog",
+      "description": "Daily focus minutes summary broken down by A/L subject.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD date key matching the document ID"
+        },
+        "totalMinutes": {
+          "type": "integer",
+          "description": "Total focus minutes completed on this date"
+        },
+        "combinedMathsMinutes": {
+          "type": "integer",
+          "description": "Combined Maths focus minutes on this date"
+        },
+        "physicsMinutes": {
+          "type": "integer",
+          "description": "Physics focus minutes on this date"
+        },
+        "chemistryMinutes": {
+          "type": "integer",
+          "description": "Chemistry focus minutes on this date"
+        },
+        "otherMinutes": {
+          "type": "integer",
+          "description": "Other focus minutes on this date"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "totalMinutes",
+        "combinedMathsMinutes",
+        "physicsMinutes",
+        "chemistryMinutes",
+        "otherMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "User-scoped study tasks with optional alarms and spent focus minutes."
+    },
+    "/users/{userId}/focusLogs/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyFocusLog" },
+      "description": "User-scoped daily focus logs keyed by YYYY-MM-DD date."
+    }
+  }
+}

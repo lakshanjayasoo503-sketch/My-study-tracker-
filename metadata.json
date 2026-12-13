@@ -1,0 +1,6 @@
+{
+  "name": "A/L Focus",
+  "description": "A/L Study & Task Planner with a subject focus timer, daily completion stats, and study reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

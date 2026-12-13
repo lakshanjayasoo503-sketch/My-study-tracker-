@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">A/L Focus</string>
+    <string name="app_title">A/L Study &amp; Task Planner</string>
+    <string name="auth_headline">Master Your A/L Study Blocks</string>
+    <string name="auth_subtitle">Track Combined Maths, Physics, and Chemistry focus sessions with synced daily goals and smart study alarms.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sound_on">Sound: ON</string>
+    <string name="sound_off">Sound: OFF</string>
+    <string name="stop_alarm">Stop Alarm</string>
+    <string name="timer_ready">Timer ready (Select a task or set minutes)</string>
+    <string name="start_timer">Start</string>
+    <string name="pause_timer">Pause</string>
+    <string name="reset_timer">Reset</string>
+    <string name="task_hint">Task e.g. Rotational motion past paper…</string>
+    <string name="add_task">Add Task</string>
+    <string name="set_alarm">Set Alarm</string>
+    <string name="clear_alarm">Clear alarm</string>
+    <string name="empty_tasks_title">No tasks in this view</string>
+    <string name="empty_tasks_subtitle">Add an A/L study task above or switch filters to plan your next focus block.</string>
+</resources>
